@@ -1,7 +1,5 @@
 import { useState } from "react";
 import LoginPage from "../containers/login";
-import StudentList from "./StudentList";
-import { Route,Routes } from "react-router-dom";
 function Body(){
     // useState
     // useEffect 
@@ -13,16 +11,19 @@ function Body(){
     let age = 20
     let className = 'Mis'
     let school = 'NEU'
-    const logined = true;
+    const logined = false;
 //   && 
 
     return (
-    <main>
-      <Routes>
-        <Route path="/" element={<LoginPage />} />
-        <Route path="/studentlist" element={<StudentList />} />
-      </Routes>
-      </main>
+        logined ? 
+            ( <div>
+                <h1>Ho va ten: {fullName}</h1>
+            <h1> Tuoi: {age}</h1>
+            <h1>Lop chuyen nganh: {className}</h1>
+            <h1>Truong: {school}</h1>
+            </div>)
+            :
+            (<LoginPage></LoginPage>)
     )
             
 }

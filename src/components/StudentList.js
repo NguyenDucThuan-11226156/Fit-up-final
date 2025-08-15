@@ -1,7 +1,7 @@
-import  { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 function StudentList() {
-  const API_URL = "http://localhost:3001/students";
+  const API_URL = "http://localhost:5001/students";
 
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -11,7 +11,6 @@ function StudentList() {
   const [email, setEmail] = useState("");
   const [editId, setEditId] = useState(null);
 
-  // Fetch data
   const fetchStudents = () => {
     fetch(API_URL)
       .then((res) => {
@@ -32,7 +31,7 @@ function StudentList() {
     fetchStudents();
   }, []);
 
-  // Add student
+
   const handleAdd = () => {
     if (!name || !email) return alert("Vui lòng nhập đủ thông tin!");
 
@@ -47,7 +46,6 @@ function StudentList() {
     });
   };
 
-  // Delete student
   const handleDelete = (id) => {
     if (!window.confirm("Bạn có chắc muốn xóa?")) return;
 
@@ -56,14 +54,12 @@ function StudentList() {
     });
   };
 
-  // Edit student (load data lên form)
   const handleEdit = (student) => {
     setEditId(student.id);
     setName(student.name);
     setEmail(student.email);
   };
 
-  // Update student
   const handleUpdate = () => {
     fetch(`${API_URL}/${editId}`, {
       method: "PUT",
@@ -84,7 +80,6 @@ function StudentList() {
     <div style={{ padding: 20 }}>
       <h2>Danh sách sinh viên</h2>
 
-      {/* Form thêm/sửa */}
       <div style={{ marginBottom: 20 }}>
         <input
           type="text"
@@ -116,7 +111,6 @@ function StudentList() {
         )}
       </div>
 
-      {/* Danh sách sinh viên */}
       <ul>
         {students.map((student) => (
           <li key={student.id}>
