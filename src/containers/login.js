@@ -1,94 +1,86 @@
-// LoginPage.jsx
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+// mount 
 function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+ const [email, setEmail] = useState("");
+ const [password, setPassword] = useState("");
+ const [token, setToken] = useState("")
+ const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert(`Email: ${email}\nPassword: ${password}`);
-  };
+useEffect(()=>{
+  const token = localStorage.getItem("token-fit");
+  if(token){
+    navigate("studentlist");
+  }
+},[])
 
-  return (
-    <div style={styles.container}>
-      <form style={styles.box} onSubmit={handleSubmit}>
-        <h2 style={styles.title}>Đăng nhập</h2>
+ const handleSubmit =  async(e) => {
+  console.log(e)
+   e.preventDefault();
+   try {
+    // API endpoint (url)
+     const res = await axios.get("http://localhost:3002/account");
+     console.log("res", res.data)
 
-        <label style={styles.label}>Email</label>
-        <input
-          type="email"
-          placeholder="Nhập email..."
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={styles.input}
-          required
-        />
+     const newLocal = res.data.find(
+       (acc) => acc.userName === email && acc.password === password
+      //  email : username ma nguoi dung go vao
+      //  password : password ma nguoi dung go vao
+     );
+     console.log(newLocal)
+     const account = newLocal;
 
-        <label style={styles.label}>Mật khẩu</label>
-        <input
-          type="password"
-          placeholder="Nhập mật khẩu..."
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={styles.input}
-          required
-        />
+     if (account) {
+      console.log(account)
+      setToken(account.token)
+      localStorage.setItem("token-fit", account.token );
+      alert("Đăng nhập thành công!");
+       navigate("/studentlist");
+     } else {
+       alert("Sai tài khoản hoặc mật khẩu!");
+     }
+   } catch (err) {
+     console.error(err);
+     alert("Lỗi kết nối server!");
+   }
+ };
 
-        <button type="submit" style={styles.button}>
-          Đăng nhập
-        </button>
-      </form>
-    </div>
-  );
+
+ return (
+   <div style={styles.container}>
+     <form style={styles.box} onSubmit={handleSubmit}>
+       <h2 style={styles.title}>Đăng nhập</h2>
+
+       <label style={styles.label}>Email</label>
+       <input
+         type="text"
+         placeholder="Nhập tên đăng nhập..."
+         value={email}
+         onChange={(e) => setEmail(e.target.value)}
+         style={styles.input}
+         required
+       />
+
+       <label style={styles.label}>Mật khẩu</label>
+       <input
+         type="password"
+         placeholder="Nhập mật khẩu..."
+         value={password}
+         onChange={(e) => setPassword(e.target.value)}
+         style={styles.input}
+         required
+       />
+
+       <button type="submit" style={styles.button}>
+         Đăng nhập
+       </button>
+     </form>
+   </div>
+ );
 }
 
-const styles = {
-  container: {
-    height: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    background: "linear-gradient(120deg, #0d6efd, #6c63ff)",
-    margin: 0,
-    fontFamily: "Arial, sans-serif",
-  },
-  box: {
-    background: "white",
-    padding: "30px",
-    borderRadius: "10px",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-    width: "300px",
-    display: "flex",
-    flexDirection: "column",
-  },
-  title: {
-    textAlign: "center",
-    marginBottom: "20px",
-    color: "#333",
-  },
-  label: {
-    fontSize: "14px",
-    marginBottom: "5px",
-    color: "#555",
-  },
-  input: {
-    padding: "10px",
-    marginBottom: "15px",
-    borderRadius: "5px",
-    border: "1px solid #ccc",
-    outline: "none",
-    fontSize: "14px",
-  },
-  button: {
-    padding: "10px",
-    background: "#0d6efd",
-    color: "white",
-    fontSize: "16px",
-    border: "none",
-    borderRadius: "5px",
-    cursor: "pointer",
-  },
-};
+
+const styles = { container: { height: "100vh", display: "flex", justifyContent: "center", alignItems: "center", background: "linear-gradient(120deg, #0d6efd, #6c63ff)", margin: 0, fontFamily: "Arial, sans-serif", }, box: { background: "white", padding: "30px", borderRadius: "10px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)", width: "300px", display: "flex", flexDirection: "column", }, title: { textAlign: "center", marginBottom: "20px", color: "#333", }, label: { fontSize: "14px", marginBottom: "5px", color: "#555", }, input: { padding: "10px", marginBottom: "15px", borderRadius: "5px", border: "1px solid #ccc", outline: "none", fontSize: "14px", }, button: { padding: "10px", background: "#0d6efd", color: "white", fontSize: "16px", border: "none", borderRadius: "5px", cursor: "pointer", }, };
 
 export default LoginPage;

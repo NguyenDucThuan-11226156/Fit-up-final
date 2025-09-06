@@ -1,127 +1,105 @@
-import React, { useEffect, useState } from "react";
-
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { redirect, useNavigate } from "react-router-dom";
 function StudentList() {
-  const API_URL = "http://localhost:5001/students";
-
+  const API_URL = "http://localhost:3002/students";
+  const navigate = useNavigate();
   const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // 95% goi API
+  const [fullName, setFullName] = useState("")
+  const [email, setEmail] = useState("")
+  const [isEdited, setIsEdited] = useState(false)
+  const [idEdited, setIdEdited] = useState(null)
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [editId, setEditId] = useState(null);
+  const fetchAPI = async()=>{
+    const response = await axios.get(API_URL);
+    setStudents(response.data)
+  }
 
-  const fetchStudents = () => {
-    fetch(API_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error("Lỗi khi gọi API");
-        return res.json();
-      })
-      .then((data) => {
-        setStudents(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
-  };
+  useEffect(()=>{
+    const token = localStorage.getItem("token-fit");
+    if(token === "abc@A123"){
+      fetchAPI();
+    }
+    else{
+      navigate("/")
+    }
+  }, [])
+  // Chạy cuối cùng sau khi render toàn bộ trang web
+  // [] : arrow Function sẽ được gọi duy nhất 1 lần
 
-  useEffect(() => {
-    fetchStudents();
-  }, []);
+  const handleAddMember = async()=>{
+    if(!fullName || !email ) return alert("Bạn đã nhập thiếu thông tin");
+    // Khi nhập đầy đủ thông tin
+    const response = await axios.post(API_URL,{
+      name: fullName,
+      email: email
+    })
+    fetchAPI();
+  }
+  const handleDeleteMember = async(id)=>{
+    const response = await axios.delete(`${API_URL}/${id}`)
+    fetchAPI();
+  }
+   const handleRedirect = ()=>{
+    navigate("/tablelist");
+  }
 
+  // Cập nhật trạng thái chỉnh sửa
+  const handleEditMember = (student)=>{
+    console.log(student);
+    // Trạng thái được sửa
+    setIsEdited(true)
 
-  const handleAdd = () => {
-    if (!name || !email) return alert("Vui lòng nhập đủ thông tin!");
-
-    fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email }),
-    }).then(() => {
-      setName("");
-      setEmail("");
-      fetchStudents();
-    });
-  };
-
-  const handleDelete = (id) => {
-    if (!window.confirm("Bạn có chắc muốn xóa?")) return;
-
-    fetch(`${API_URL}/${id}`, { method: "DELETE" }).then(() => {
-      fetchStudents();
-    });
-  };
-
-  const handleEdit = (student) => {
-    setEditId(student.id);
-    setName(student.name);
+    // Thông tin sinh viên
+    setIdEdited(student.id)
+    setFullName(student.name);
     setEmail(student.email);
-  };
+  }
 
-  const handleUpdate = () => {
-    fetch(`${API_URL}/${editId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email }),
-    }).then(() => {
-      setName("");
-      setEmail("");
-      setEditId(null);
-      fetchStudents();
-    });
-  };
-
-  if (loading) return <p>Đang tải dữ liệu...</p>;
-  if (error) return <p style={{ color: "red" }}>Lỗi: {error}</p>;
-
+  //Gọi API update
+  const handleEditStudent = async()=>{
+    //gọi API
+    const response = await axios.put(`${API_URL}/${idEdited}`, {
+      name: fullName,
+      email: email
+    })
+    fetchAPI(); // Get lại toàn bộ dữ liệu mới
+    //
+    setIsEdited(false); // Trả lại text thêm sinh viên
+    setFullName(""); // Trả lại ô name là rỗng
+    setEmail(""); // Trả lại email là rỗng
+  }
   return (
-    <div style={{ padding: 20 }}>
-      <h2>Danh sách sinh viên</h2>
-
-      <div style={{ marginBottom: 20 }}>
-        <input
-          type="text"
-          placeholder="Tên sinh viên"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          type="email"
-          placeholder="Email sinh viên"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        {editId ? (
-          <button onClick={handleUpdate}>Cập nhật</button>
-        ) : (
-          <button onClick={handleAdd}>Thêm</button>
-        )}
-        {editId && (
-          <button
-            onClick={() => {
-              setEditId(null);
-              setName("");
-              setEmail("");
-            }}
-          >
-            Hủy
-          </button>
-        )}
+    <div style={{padding: 20}}>
+      <div style={{display:"flex", justifyContent:"space-between"}}>
+        <h1>Danh sách sinh viên của Fit-up</h1>
+        <button onClick={handleRedirect}>Xem bằng bảng</button>
       </div>
-
+      <div style={{marginBottom: 20, display:"flex", gap:5}}>
+        <input type="text" placeholder="Hãy nhập tên sinh viên" onChange={(e)=>setFullName(e.target.value)} value ={fullName} />
+        <input type="email" placeholder="Hãy nhập email " onChange={(e)=>setEmail(e.target.value)} value ={email}/>
+        {
+          isEdited  ? <button onClick={handleEditStudent} >Xác nhận</button> :  <button onClick={handleAddMember}>Thêm sinh viên</button>
+        }
+      </div>
       <ul>
-        {students.map((student) => (
-          <li key={student.id}>
-            <strong>{student.name}</strong> - {student.email}{" "}
-            <button onClick={() => handleEdit(student)}>Sửa</button>
-            <button onClick={() => handleDelete(student.id)}>Xóa</button>
-          </li>
-        ))}
+        {
+          students.map((student)=>{
+              return (
+                <li style={{display:"flex",gap: 10, alignItems: 'center', marginBottom: 5}}>
+                  <div>{student.id} - <strong>{student.name}</strong> - {student.email}</div>
+                  <button onClick={()=>handleDeleteMember(student.id)}>Xóa</button>
+                  {/* <button onClick={()=>handleEditMember(student.id)}>Sửa</button> */}
+                  <button onClick={()=>handleEditMember(student)}>Sửa</button>
+                </li>
+              )
+          })
+        }
       </ul>
     </div>
-  );
+  )
 }
+
 
 export default StudentList;

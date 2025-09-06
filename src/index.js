@@ -5,14 +5,16 @@ import Body from './components/body';
 import reportWebVitals from './reportWebVitals';
 import Header from './components/header';
 import Footer from './components/footer';
-
+import { BrowserRouter } from 'react-router-dom';
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
-  <React.StrictMode>
+  <>
     <Header></Header>
-    <Body></Body>
+      <BrowserRouter>
+        <Body></Body>
+      </BrowserRouter>
     <Footer></Footer>
-  </React.StrictMode>
+  </>
 );
 
 // If you want to start measuring performance in your app, pass a function
